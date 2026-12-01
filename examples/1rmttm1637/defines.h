@@ -13,23 +13,41 @@ extern "C" {
 
   // TIMINGS
   // const -- do not change this value
-#define APB_FREQ_HZ         80000000U               // 80 MHz
+#define APB_PLL_FREQ_MHZ  80U
+#define XTL_CLK_FREQ_MHZ  40U
 
   // variables
-#define TIM0_0_DIVISOR      2U
+#ifndef CPU_CLK_SOURCE
+#define CPU_CLK_SOURCE 0  // 0: XTL, 1: PLL
+#endif
+
+#ifndef XTL_CLK_DIVISOR
+#define XTL_CLK_DIVISOR 2
+#endif
+
+#define TIMG0T0_FREQ_MHZ    5U
 #define START_APP_CPU       0U
-#define SCHEDULE_FREQ_HZ    1000U                  // 1KHz
+#define SCHEDULE_FREQ_HZ    100U                  // 100 Hz
 
   // derived invariants
-#define CLK_FREQ_HZ         (APB_FREQ_HZ / TIM0_0_DIVISOR)  // 40 MHz
-#define TICKS_PER_MS        (CLK_FREQ_HZ / 1000U)           // 40000
-#define TICKS_PER_US        (CLK_FREQ_HZ / 1000000U)        // 40
-#define NS_PER_TICKS        (1000000000 / CLK_FREQ_HZ)
+#if (CPU_CLK_SOURCE == 0) // XTL_
+#define APB_FREQ_HZ         (XTL_CLK_FREQ_MHZ * 1000000 / XTL_CLK_DIVISOR)
+#else // PLL
+#define APB_FREQ_HZ         80000000U
+#endif
 
-#define TICKS2NS(X)         ((X) * NS_PER_TICKS)
-#define TICKS2US(X)         ((X) / TICKS_PER_US)
-#define MS2TICKS(X)         ((X) * TICKS_PER_MS)
-#define HZ2APBTICKS(X)      (APB_FREQ_HZ / (X))
+#define TIMG0T0_DIVISOR      (APB_FREQ_HZ / (TIMG0T0_FREQ_MHZ * 1000000))
+#define TIMG0T0_FREQ_REAL_HZ (APB_FREQ_HZ / TIMG0T0_DIVISOR)
+#define TICKS_PER_SEC       (TIMG0T0_FREQ_REAL_HZ)
+#define TICKS_PER_MS        (TIMG0T0_FREQ_REAL_HZ / 1000)
+#define TICKS_PER_US        (TIMG0T0_FREQ_REAL_HZ / 1000000)
+#define NS_PER_TICKS        (1000000000 / (TIMG0T0_FREQ_REAL_HZ))
+
+#define TICKS2NS(X)         ((X) * (NS_PER_TICKS))
+#define TICKS2US(X)         ((X) / (TICKS_PER_US))
+#define TICKS2MS(X)         ((X) / (TICKS_PER_MS))
+#define MS2TICKS(X)         ((X) * (TICKS_PER_MS))
+#define HZ2APBTICKS(X)      ((APB_FREQ_HZ) / (X))
 
 #ifdef __cplusplus
 }

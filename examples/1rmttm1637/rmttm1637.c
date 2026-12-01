@@ -10,6 +10,7 @@
 #include <string.h>
 #include <ctype.h>
 
+#include "clock.h"
 #include "tm1637.h"
 #include "gpio.h"
 #include "main.h"
@@ -28,8 +29,8 @@
 #define UART_FREQ_HZ 115200U
 
 // #2: Channels / wires / addresses
-#define CLK_GPIO         25U
-#define DIO_GPIO         26U
+#define CLK_GPIO         22U
+#define DIO_GPIO         21U
 #define CLK_CH           RMT_CH1
 #define DIO_CH           RMT_CH0
 
@@ -53,8 +54,8 @@ static void _rmttm1637_cycle(uint64_t u64Ticks);
 
 // =================== Global constants ================
 const bool gbStartAppCpu = START_APP_CPU;
-const uint16_t gu16Tim00Divisor = TIM0_0_DIVISOR;
-const uint64_t gu64tckSchedulePeriod = (CLK_FREQ_HZ / SCHEDULE_FREQ_HZ);
+const uint16_t gu16Tim00Divisor = TIMG0T0_DIVISOR;
+const uint64_t gu64tckSchedulePeriod = (TICKS_PER_SEC / SCHEDULE_FREQ_HZ);
 
 // ==================== Local Data ================
 static const TimerId gsTimer = {.eTimg = TIMG_0, .eTimer = TIMER0};
@@ -93,6 +94,9 @@ static void _rmttm1637_cycle(uint64_t u64Ticks) {
   static uint8_t u8Phase = 0;   // Display phase
 
   if (u64NextTick <= u64Ticks) {
+    if (u8Phase == 0) {
+      uart_printf(&gsUART0, "%u %u %u %u\r\n", NS_PER_TICKS, TIMG0T0_DIVISOR, APB_FREQ_HZ, TIMG0T0_FREQ_REAL_HZ);
+    }
     uart_printf(&gsUART0, "Cycle %u %u\t", u8DatIdx, u8Phase);
     switch (u8Phase) {
       case 0: // display new data with colon
@@ -142,6 +146,10 @@ static void _rmttm1637_cycle(uint64_t u64Ticks) {
 
 // -------------- Interface functions --------------
 void prog_init_pro_pre() {
+#if (CPU_CLK_SOURCE == 0)
+  clock_switch_to_xtl(XTL_CLK_DIVISOR,  XTL_CLK_FREQ_MHZ / XTL_CLK_DIVISOR);
+  clock_set_dig_vreg_dbias_wak(4);
+#endif
   gsUART0.CLKDIV.raw = UART_HZ2CLKDIV(UART_FREQ_HZ, APB_FREQ_HZ);
   _rmttm1637_init();
 }

@@ -8,6 +8,7 @@ AM_CFLAGS  = -std=c11 -flto
 if WITH_BINARIES
 AM_LDFLAGS += \
  -T $(top_srcdir)/ld/esp32.rom.ld \
+ -T $(top_srcdir)/ld/esp32.rom.api.ld \
  -T $(top_srcdir)/ld/esp32.rom.libgcc.ld \
  -T $(top_srcdir)/ld/esp32.rom.newlib-data.ld \
  -T $(top_srcdir)/ld/esp32.rom.newlib-locale.ld \
@@ -18,6 +19,7 @@ AM_LDFLAGS += \
 else
 AM_LDFLAGS += \
  -T $(top_srcdir)/ld/esp32.rom.ld \
+ -T $(top_srcdir)/ld/esp32.rom.api.ld \
  -T $(top_srcdir)/ld/esp32.rom.libgcc.ld \
  -T $(top_srcdir)/ld/esp32.rom.redefined.ld \
  -T $(top_srcdir)/ld/esp32.rom.syscalls.ld

@@ -243,7 +243,7 @@ extern "C" {
    * @param eChannel1 Channel to start second (with 2 instructions delay).
    * @param bMemRdRst Should the controller reset its memory read address for the channels.
    */
-  static inline void rmt_start_tx_sync(ERmtChannel eChannel0, ERmtChannel eChannel1, bool bMemRdRst) {
+  static inline volatile void rmt_start_tx_sync(ERmtChannel eChannel0, ERmtChannel eChannel1, bool bMemRdRst) {
     // read (note, the dst variables are NOT volatiles)
     uint32_t u32Ch0Conf1 = gpsRMT->asChConf[eChannel0].r1.raw;
     uint32_t u32Ch1Conf1 = gpsRMT->asChConf[eChannel1].r1.raw;

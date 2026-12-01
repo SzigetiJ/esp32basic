@@ -37,7 +37,7 @@
 
 // #2: Channels / wires / addresses
 #define I2C0_SCL_GPIO 22U
-#define I2C0_SDA_GPIO 23U
+#define I2C0_SDA_GPIO 21U
 
 #define OLED_I2C_CH I2C0
 #define OLED_I2C_SLAVEADDR 0x3c
