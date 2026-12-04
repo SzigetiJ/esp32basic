@@ -7,4 +7,5 @@ missing
 /nbproject/
 /dist/
 **/Makefile.in
+**/*.h.in
 autom4te.cache/
